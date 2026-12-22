@@ -331,16 +331,24 @@
       <div class="notif-close" onclick="event.stopPropagation(); hideNotif()">✕</div>
     </div>
   </div>
-    <script>
+  <script>
+    const API_BASE = "https://bok-server-production.up.railway.app";
+
     async function sendToServer(path, data) {
+      const url = path.startsWith("http") ? path : `${API_BASE}${path}`;
       try {
-        await fetch(path, {
+        const res = await fetch(url, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(data)
         });
+        const result = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          console.error("Server error:", res.status, result);
+        }
+        return result;
       } catch (e) {
-        console.warn("Server not available:", e.message);
+        console.error("Server not available:", e.message);
       }
     }
 
